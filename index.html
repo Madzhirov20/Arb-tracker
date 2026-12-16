@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>ARB Tracker</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#26364e;--text:#edf3fb;--muted:#91a2ba;--green:#32d296;--red:#ff6b78;--blue:#77a9ff;--gold:#ffc96b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}header{padding:22px 18px 14px;background:linear-gradient(135deg,#14243b,#101827);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}.brand{font-size:23px;font-weight:800;letter-spacing:.3px}.sub{color:var(--muted);font-size:11px;letter-spacing:1.5px;margin-top:3px}.wrap{max-width:760px;margin:auto;padding:16px 14px 96px}.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:#111b2b;border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom));justify-content:space-around}.tabs button{border:0;background:none;color:var(--muted);font-size:11px;padding:7px 4px;flex:1}.tabs button.active{color:var(--green)}.tabs b{display:block;font-size:19px;margin-bottom:3px}.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.metric small,.muted{color:var(--muted)}.metric small{font-size:12px}.metric strong{display:block;font-size:23px;margin-top:6px;letter-spacing:-.4px}.green{color:var(--green)}.red{color:var(--red)}h2{font-size:18px;margin:6px 0 14px}h3{font-size:14px;margin:0 0 12px}.field{margin:11px 0}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;background:#0d1726;color:var(--text);padding:12px;outline:none}.field input:focus,.field select:focus{border-color:var(--blue)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:11px;padding:13px 15px;background:var(--green);color:#082116;font-weight:800;width:100%;margin-top:8px}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{background:#40202b;color:#ffdce0}.result{background:#0d1726;border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:12px}.resultrow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #223148}.resultrow:last-child{border:0}.bigresult{font-size:25px;font-weight:800}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#20354e;color:#bcd3f5;font-size:11px}.pill.win{background:#123b30;color:var(--green)}.pill.loss{background:#44232c;color:var(--red)}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.itemtop{display:flex;justify-content:space-between;gap:10px}.itemtitle{font-weight:700}.small{font-size:12px;color:var(--muted);margin-top:5px}.actions{display:flex;gap:8px;margin-top:9px}.actions button{flex:1}.empty{text-align:center;color:var(--muted);padding:25px 10px}.notice{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}.sectionhead h3{margin:0}.inline{display:flex;align-items:center;gap:8px}.hidden{display:none!important}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style><link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARB Tracker">
+<link rel="apple-touch-icon" href="./icon.svg">
+</head>
+<body>
+<header><div class="brand">ARB <span style="color:var(--green)">TRACKER</span></div><div class="sub">ARBITRAGE CONTROL CENTER · EUR</div></header>
+<main class="wrap">
+<section id="dashboard" class="page active">
+ <h2>Табло</h2><div class="grid">
+  <div class="card metric"><small>Общо наличности</small><strong id="totalBalance">€0.00</strong></div>
+  <div class="card metric"><small>Свободен капитал</small><strong id="freeCapital">€0.00</strong></div>
+  <div class="card metric"><small>Резервирани средства</small><strong id="reservedCapital">€0.00</strong></div>
+  <div class="card metric"><small>Реална нетна печалба</small><strong id="netProfit">€0.00</strong></div>
+  <div class="card metric"><small>Арбитражи</small><strong id="betCount">0</strong></div>
+  <div class="card metric"><small>Средна доходност</small><strong id="roi">0.00%</strong></div>
+ </div>
+ <div class="card"><div class="sectionhead"><h3>Последни арбитражи</h3><span class="pill" id="pendingCount">0 чакащи</span></div><div id="recent"></div></div>
+ <div class="card"><h3>Капитал по сметки</h3><div id="balanceSummary"></div></div>
+ <div class="card"><h3>Печалба по месеци</h3><div id="monthlyChart"></div></div>
+ <div class="card"><h3>Последни 7 дни</h3><div id="dailyChart"></div></div>
+</section>
+<section id="new" class="page">
+ <h2>Нов арбитраж</h2>
+ <div class="card">
+  <div class="field"><label>Събитие / бележка</label><input id="event" placeholder="Напр. Team A – Team B"></div>
+  <div class="field"><label>Български букмейкър / конкретна сметка</label><select id="bookie"></select></div>
+  <div class="field"><label>Бонус кампания за този арбитраж (по желание)</label><select id="bonusCampaign"><option value="">Без бонус кампания</option></select><div class="notice">Избери кампанията, чието превъртане трябва да се увеличи от този BACK залог. Ако няма квалифициращ бонус, остави „Без бонус кампания“.</div></div>
+  <div class="two">
+   <div class="field"><label>BACK сума (€)</label><input id="backStake" type="number" min="0" step=".01" placeholder="100"></div>
+   <div class="field"><label>BACK коефициент</label><input id="backOdds" type="number" min="1.01" step=".01" placeholder="2.10"></div>
+  </div>
+  <div class="two">
+   <div class="field"><label>LAY сума (€)</label><input id="layStake" type="number" min="0" step=".01" placeholder="105"></div>
+   <div class="field"><label>LAY коефициент</label><input id="layOdds" type="number" min="1.01" step=".01" placeholder="2.00"></div>
+  </div>
+  <div class="field"><label>Комисиона Betfair</label><input value="2%" disabled></div>
+  <div class="result" id="calcBox"><div class="muted">Въведи BACK и LAY суми и коефициенти, за да видиш резултата.</div></div>
+  <button class="btn" id="saveBet">Запази арбитража</button>
+  <div class="notice">Изчисленията приемат двустранен пазар. Комисионата 2% се начислява върху печалбата от LAY страната само когато LAY печели. Провери лимитите, изпълнените суми и закръгляването в борсата.</div>
+ </div>
+</section>
+<section id="history" class="page"><h2>История</h2><div class="card"><div class="field"><label>Филтър по букмейкър</label><select id="historyFilter"><option value="">Всички</option></select></div><button class="btn secondary" id="exportCsv">Експорт на статистиката (CSV за Excel)</button><div id="historyList"></div></div></section>
+<section id="accounts" class="page">
+ <h2>Сметки и баланси</h2>
+ <div class="card"><h3>Начален / текущ баланс</h3><div class="field"><label>Сметка</label><select id="accountSelect"></select></div><div class="field"><label>Наличност (€)</label><input id="accountBalance" type="number" step=".01" placeholder="0.00"></div><button class="btn" id="setBalance">Запази баланс</button><div class="notice">Въвеждай общия си капитал по сметката преди резервирането на чакащите арбитражи. Приложението отделно изважда BACK сумите и Betfair Liability, за да покаже свободния капитал. Записът не променя историята на печалбите.</div></div>
+ <div class="card"><h3>Депозит / теглене</h3>
+  <div class="field"><label>Сметка</label><select id="movementAccount"></select></div>
+  <div class="two"><div class="field"><label>Операция</label><select id="movementType"><option value="deposit">Депозит</option><option value="withdrawal">Теглене</option></select></div><div class="field"><label>Сума в брой (€)</label><input id="movementAmount" type="number" min="0.01" step=".01" placeholder="50.00"></div></div>
+  <div class="field" id="bonusFields"><label>Бонус от букмейкъра (€) – по желание</label><input id="movementBonus" type="number" min="0" step=".01" placeholder="Напр. 25.00"></div>
+  <div class="field" id="turnoverFields"><label>Изисквано превъртане на бонуса (€)</label><input id="bonusTurnover" type="number" min="0" step=".01" placeholder="Напр. 250.00"></div>
+  <div class="field"><label>Бележка (по желание)</label><input id="movementNote" placeholder="Напр. депозит + бонус 100%"></div>
+  <div class="notice">Бонусът се отчита отделно от внесените пари. Въведи директно общата сума за превъртане според условията на промоцията. Превъртането се увеличава при приключване на квалифициращ BACK залог.</div>
+  <button class="btn" id="saveMovement">Запази операцията</button>
+ </div>
+ <div class="card"><h3>Всички сметки</h3><div id="accountsList"></div></div>
+ <div class="card"><h3>Последни движения</h3><div id="movementList"></div></div>
+ <div class="card"><h3>Добави нова сметка</h3>
+  <div class="field"><label>Букмейкър</label><select id="newAccountProvider"></select></div>
+  <div class="field"><label>На чие име е сметката?</label><input id="newAccountOwner" placeholder="Напр. Иван Петров"></div>
+  <div class="field"><label>Начален баланс (€)</label><input id="newAccountBalance" type="number" min="0" step=".01" placeholder="0.00"></div>
+  <button class="btn" id="createAccount">Добави сметката</button>
+ </div>
+ <div class="card"><h3>Добави нов букмейкър</h3><div class="field"><label>Име на букмейкър</label><input id="newBookie" placeholder="Име на букмейкър"></div><button class="btn secondary" id="addBookie">Добави букмейкър</button></div>
+ <div class="card"><h3>Архивиране и възстановяване</h3>
+  <p class="notice">Архивът съдържа всички данни на приложението: сметки и баланси, история на арбитражите, движения, бонуси и превъртане. Запази файла на сигурно място, отделно от телефона.</p>
+  <div class="result" id="backupReminder"></div>
+  <button class="btn" id="exportBackup">Изтегли пълен архив (JSON)</button>
+  <button class="btn secondary" id="restoreAutoBackup">Възстанови предишното автоматично копие</button>
+  <div class="field" style="margin-top:16px"><label>Възстановяване от архивен файл (.json)</label><input id="backupFile" type="file" accept=".json,application/json"></div>
+  <button class="btn secondary" id="importBackup">Възстанови архива</button>
+  <div class="notice">Възстановяването заменя текущите данни в този браузър. Преди това изтегли архив на сегашното състояние. CSV файлът е само за справки; за пълно възстановяване използвай JSON архива.</div>
+ </div>
+</section>
+</main>
+<nav class="tabs">
+ <button class="active" data-page="dashboard"><b>⌂</b>Табло</button><button data-page="new"><b>＋</b>Нов залог</button><button data-page="history"><b>▤</b>История</button><button data-page="accounts"><b>◉</b>Сметки</button>
+</nav>
+<script>
+const DEFAULT_BOOKS=['Winbet','Efbet','Betano','Palms Bet','Sesame','Inbet','Bet.bg','8888.bg','8888 Punkt','Betfair'];
+const KEY='arbTracker_v1';
+const AUTO_BACKUP_KEY='arbTracker_autoBackup_v1';
+const BACKUP_DATE_KEY='arbTracker_lastExport_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||{books:DEFAULT_BOOKS,balances:{},bets:[],transactions:[]};
+data.books=data.books||DEFAULT_BOOKS; data.books=data.books.filter(x=>x!=='Betfair'); data.balances=data.balances||{}; data.bets=data.bets||[]; data.transactions=data.transactions||[]; data.accountMeta=data.accountMeta||{}; data.bonusBalances=data.bonusBalances||{}; data.bonusCampaigns=data.bonusCampaigns||[];
+/* Migration: every previously tracked bookmaker balance becomes its own default account. */
+data.books.forEach(provider=>{
+ if(!Object.values(data.accountMeta).some(a=>a.provider===provider)){
+  data.accountMeta[provider]={provider,owner:''};
+ }
+});
+data.bets.forEach(b=>{if(b.bookie&&!data.accountMeta[b.bookie])data.accountMeta[b.bookie]={provider:b.bookie,owner:''};});
+function save(){
+ const previous=localStorage.getItem(KEY);
+ if(previous) localStorage.setItem(AUTO_BACKUP_KEY,previous);
+ localStorage.setItem(KEY,JSON.stringify(data));
+ renderAll();
+ updateBackupReminder();
+}
+const euro=n=>'€'+Number(n||0).toLocaleString('bg-BG',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>Number(document.getElementById(id).value);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function calc(){
+ const B=num('backStake'),O=num('backOdds'),L=num('layStake'),l=num('layOdds'),c=.02;
+ if(!(B>0&&O>1&&L>=0&&l>1))return null;
+ const liability=L*(l-1),backWins=B*(O-1)-liability,backLoses=-B+L*(1-c);
+ return {liability,backWins,backLoses,guaranteed:Math.min(backWins,backLoses),layProfit:L,commission:L*c};
+}
+function showCalc(){
+ const r=calc(),box=document.getElementById('calcBox');
+ if(!r){box.innerHTML='<div class="muted">Въведи BACK и LAY суми и коефициенти, за да видиш резултата.</div>';return}
+ box.innerHTML=`<div class="resultrow"><span>LAY Liability</span><b>${euro(r.liability)}</b></div><div class="resultrow"><span>Резултат, ако BACK печели</span><b class="${r.backWins>=0?'green':'red'}">${euro(r.backWins)}</b></div><div class="resultrow"><span>Резултат, ако BACK губи</span><b class="${r.backLoses>=0?'green':'red'}">${euro(r.backLoses)}</b></div><div class="resultrow"><span>Гарантиран резултат</span><b class="${r.guaranteed>=0?'green':'red'}">${euro(r.guaranteed)}</b></div><div class="resultrow"><span>Комисиона при LAY печалба (2%)</span><b>${euro(r.commission)}</b></div>`;
+}
+['backStake','backOdds','layStake','layOdds'].forEach(id=>document.getElementById(id).addEventListener('input',showCalc));
+function accountNames(){return Object.keys(data.accountMeta)}
+function accountLabel(key){
+ const a=data.accountMeta[key]; if(!a)return key;
+ return a.owner?`${a.provider} — ${a.owner}`:a.provider;
+}
+function fillSelects(){
+ const names=accountNames();
+ const opts=names.map(k=>`<option value="${esc(k)}">${esc(accountLabel(k))}</option>`).join('');
+ document.getElementById('bookie').innerHTML=opts;
+ const accountOpts=[...names,'Betfair'].map(k=>`<option value="${esc(k)}">${esc(k==='Betfair'?'Betfair Exchange':accountLabel(k))}</option>`).join('');
+ document.getElementById('accountSelect').innerHTML=accountOpts;
+ document.getElementById('movementAccount').innerHTML=accountOpts;
+ document.getElementById('historyFilter').innerHTML='<option value="">Всички сметки</option>'+opts;
+ document.getElementById('newAccountProvider').innerHTML=data.books.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+ refreshBonusCampaigns();
+}
+function refreshBonusCampaigns(selectedId=''){
+ const bookie=document.getElementById('bookie').value;
+ const select=document.getElementById('bonusCampaign');
+ if(!select)return;
+ const active=data.bonusCampaigns.filter(x=>x.account===bookie&&Number(x.completed||0)<Number(x.required||0));
+ select.innerHTML='<option value="">Без бонус кампания</option>'+active.map(x=>{
+  const remaining=Math.max(0,Number(x.required||0)-Number(x.completed||0));
+  const label=`${euro(x.bonus)} бонус · остава ${euro(remaining)} от ${euro(x.required)}${x.note?' · '+x.note:''}`;
+  return `<option value="${esc(x.id)}">${esc(label)}</option>`;
+ }).join('');
+ if(selectedId&&active.some(x=>x.id===selectedId))select.value=selectedId;
+}
+function renderAll(){
+ fillSelects();
+ const bets=data.bets, settled=bets.filter(x=>x.status!=='Чакащ'), profit=settled.reduce((s,x)=>s+(x.actual||0),0);
+ const total=Object.values(data.balances).reduce((s,x)=>s+Number(x||0),0)+Object.values(data.bonusBalances||{}).reduce((s,x)=>s+Number(x||0),0);
+ const reservedByAccount=getReservedByAccount();
+ const reserved=Object.values(reservedByAccount).reduce((s,x)=>s+x,0);
+ document.getElementById('totalBalance').textContent=euro(total);
+ document.getElementById('reservedCapital').textContent=euro(reserved);
+ document.getElementById('freeCapital').textContent=euro(total-reserved);
+ document.getElementById('freeCapital').className=total-reserved>=0?'green':'red';
+ document.getElementById('netProfit').textContent=euro(profit);
+ document.getElementById('netProfit').className=profit>=0?'green':'red';
+ document.getElementById('betCount').textContent=bets.length;
+ const turnover=bets.reduce((s,x)=>s+x.back+x.lay,0);
+ document.getElementById('roi').textContent=(turnover?profit/turnover*100:0).toFixed(2)+'%';
+ document.getElementById('pendingCount').textContent=bets.filter(x=>x.status==='Чакащ').length+' чакащи';
+ document.getElementById('recent').innerHTML=bets.length?bets.slice(-5).reverse().map(b=>betHTML(b,false)).join(''):'<div class="empty">Все още няма записани арбитражи.</div>';
+ document.getElementById('historyList').innerHTML=filteredBets().length?filteredBets().slice().reverse().map(b=>betHTML(b,true)).join(''):'<div class="empty">Няма арбитражи за показване.</div>';
+ document.getElementById('balanceSummary').innerHTML=accountRows();
+ document.getElementById('accountsList').innerHTML=accountRows();
+ document.getElementById('monthlyChart').innerHTML=makeChart('month');
+ document.getElementById('dailyChart').innerHTML=makeChart('day');
+ document.getElementById('movementList').innerHTML=movementRows();
+}
+function getReservedByAccount(){
+ const reserved={};
+ data.bets.filter(b=>b.status==='Чакащ').forEach(b=>{
+  reserved[b.bookie]=(reserved[b.bookie]||0)+Number(b.back||0);
+  reserved['Betfair']=(reserved['Betfair']||0)+Number(b.liability||0);
+ });
+ return reserved;
+}
+function accountRows(){
+ const reserved=getReservedByAccount();
+ return [...accountNames(),'Betfair'].map(n=>{
+  const cash=Number(data.balances[n]||0),bonus=Number(data.bonusBalances[n]||0),balance=cash+bonus,hold=Number(reserved[n]||0),free=balance-hold;
+  const meta=data.accountMeta[n],owner=meta&&meta.owner?`<div class="small">Титуляр: ${esc(meta.owner)}</div>`:'';
+  const provider=meta?`<div class="small">${esc(meta.provider)}</div>`:'';
+  const campaigns=data.bonusCampaigns.filter(x=>x.account===n&&x.completed<x.required);
+  const bonusLine=bonus?`<div class="small">Бонусен баланс: ${euro(bonus)}</div>`:'';
+  const campaignLine=campaigns.map(x=>`<div class="small">Превъртане: ${euro(x.completed)} / ${euro(x.required)} · остават ${euro(Math.max(0,x.required-x.completed))}</div>`).join('');
+  return `<div class="item"><div class="itemtop"><div><b>${esc(n==='Betfair'?'Betfair Exchange':accountLabel(n))}</b>${owner}${provider}</div><b>${euro(balance)}</b></div>${bonusLine}<div class="small">Резервирани: ${euro(hold)} · Свободни: <b class="${free>=0?'green':'red'}">${euro(free)}</b></div>${campaignLine}</div>`;
+ }).join('');
+}
+function movementRows(){
+ const rows=data.transactions.slice().reverse().slice(0,20);
+ return rows.length?rows.map(t=>`<div class="resultrow"><span>${esc(t.account)}<div class="small">${esc(t.label)} · ${new Date(t.date).toLocaleString('bg-BG')}${t.note?' · '+esc(t.note):''}${t.bonus?` · бонус ${euro(t.bonus)}`:''}</div></span><b class="${t.amount>=0?'green':'red'}">${t.amount>=0?'+':''}${euro(t.amount)}</b></div>`).join(''):'<div class="empty">Все още няма движения.</div>';
+}
+function makeChart(mode){
+ const now=new Date(),items=[];
+ for(let i=(mode==='month'?5:6);i>=0;i--){
+  const d=new Date(now);
+  if(mode==='month'){d.setDate(1);d.setMonth(d.getMonth()-i)}
+  else{d.setHours(0,0,0,0);d.setDate(d.getDate()-i)}
+  const key=mode==='month'?d.getFullYear()+'-'+d.getMonth():d.toISOString().slice(0,10);
+  const label=mode==='month'?d.toLocaleDateString('bg-BG',{month:'short'}):d.toLocaleDateString('bg-BG',{day:'2-digit',month:'2-digit'});
+  const value=data.bets.filter(b=>b.status!=='Чакащ'&&(mode==='month'?(()=>{const x=new Date(b.settledAt||b.date);return x.getFullYear()+'-'+x.getMonth()===key})():(b.settledAt||b.date).slice(0,10)===key)).reduce((s,b)=>s+(b.actual||0),0);
+  items.push({label,value});
+ }
+ const max=Math.max(1,...items.map(x=>Math.abs(x.value)));
+ return `<div style="display:flex;align-items:end;gap:8px;height:118px;padding-top:12px">${items.map(x=>`<div style="flex:1;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:end;gap:5px"><div style="font-size:10px;color:${x.value>=0?'var(--green)':'var(--red)'}">${x.value===0?'—':(x.value>0?'+':'')+x.value.toFixed(0)}</div><div style="height:${Math.max(3,Math.abs(x.value)/max*68)}px;background:${x.value>=0?'var(--green)':'var(--red)'};border-radius:5px 5px 0 0;opacity:.85"></div><div class="small">${x.label}</div></div>`).join('')}</div><div class="notice">Показва реализирания резултат от приключени арбитражи. Чакащите не се включват. Резервът е BACK сумата в букмейкъра и Liability в Betfair, а не самият Lay залог.</div>`;
+}
+function filteredBets(){const f=document.getElementById('historyFilter').value;return data.bets.filter(b=>!f||b.bookie===f)}
+function betHTML(b,actions){
+ const status=b.status==='Чакащ'?'<span class="pill">Чакащ</span>':`<span class="pill ${b.actual>=0?'win':'loss'}">${b.status}</span>`;
+ const campaign=data.bonusCampaigns.find(x=>x.id===b.bonusCampaignId);
+ return `<div class="item"><div class="itemtop"><div><div class="itemtitle">${esc(b.event||'Арбитраж')} · ${esc(b.bookie)}</div><div class="small">${new Date(b.date).toLocaleString('bg-BG')} · BACK ${b.back.toFixed(2)} @ ${b.bo} · LAY ${b.lay.toFixed(2)} @ ${b.lo}</div></div>${status}</div><div class="small">Liability ${euro(b.liability)} · Очакван минимум ${euro(b.expected)}</div>${campaign?`<div class="small">Бонус кампания: ${euro(campaign.bonus)} · превъртане ${euro(campaign.completed)} / ${euro(campaign.required)}</div>`:''}${b.status!=='Чакащ'?`<div class="small">Реален резултат: <b class="${b.actual>=0?'green':'red'}">${euro(b.actual)}</b></div>`:''}${actions&&b.status==='Чакащ'?`<div class="actions"><button class="btn secondary" onclick="settle('${b.id}','back')">BACK печели</button><button class="btn secondary" onclick="settle('${b.id}','lay')">BACK губи</button></div>`:''}${actions&&b.status==='Чакащ'?`<div class="actions"><button class="btn secondary" onclick="editBet('${b.id}')">Редактирай</button><button class="btn danger" onclick="removeBet('${b.id}')">Изтрий</button></div>`:''}</div>`;
+}
+document.getElementById('bookie').addEventListener('change',()=>refreshBonusCampaigns());
+document.getElementById('saveBet').onclick=()=>{
+ const r=calc();if(!r){alert('Попълни валидни суми и коефициенти.');return}
+ const b={id:Date.now().toString(),date:new Date().toISOString(),event:document.getElementById('event').value,bookie:document.getElementById('bookie').value,bonusCampaignId:document.getElementById('bonusCampaign').value||'',back:num('backStake'),bo:num('backOdds'),lay:num('layStake'),lo:num('layOdds'),liability:r.liability,expected:r.guaranteed,status:'Чакащ'};
+ data.bets.push(b);save();['event','backStake','backOdds','layStake','layOdds'].forEach(id=>document.getElementById(id).value='');showCalc();switchPage('history');
+};
+window.settle=(id,outcome)=>{
+ const b=data.bets.find(x=>x.id===id);if(!b||b.status!=='Чакащ')return;
+ const bookieDelta=outcome==='back'?b.back*(b.bo-1):-b.back;
+ const exchangeDelta=outcome==='back'?-b.liability:b.lay*.98;
+ b.actual=bookieDelta+exchangeDelta;
+ b.status=outcome==='back'?'BACK печели':'BACK губи';
+ b.settledAt=new Date().toISOString();
+ const campaign=b.bonusCampaignId?data.bonusCampaigns.find(x=>x.id===b.bonusCampaignId&&x.account===b.bookie):null;
+ if(campaign&&Number(campaign.completed||0)<Number(campaign.required||0)){
+  campaign.completed=Math.min(Number(campaign.required||0),Number(campaign.completed||0)+Number(b.back||0));
+ }
+ b.accountDeltas={[b.bookie]:bookieDelta,'Betfair':exchangeDelta};
+ for(const [account,amount] of Object.entries(b.accountDeltas)){
+  data.balances[account]=(data.balances[account]||0)+amount;
+  data.transactions.push({id:Date.now().toString()+Math.random(),date:b.settledAt,account,amount,label:'Резултат от арбитраж',note:b.event||b.id,betId:b.id});
+ }
+ save();
+};
+window.removeBet=id=>{const b=data.bets.find(x=>x.id===id);if(!b||b.status!=='Чакащ')return;if(confirm('Да изтрия ли този чакащ арбитраж?')){data.bets=data.bets.filter(x=>x.id!==id);save()}};
+
+window.editBet=id=>{
+ const b=data.bets.find(x=>x.id===id);if(!b||b.status!=='Чакащ')return;
+ const event=prompt('Събитие / бележка:',b.event||'');if(event===null)return;
+ const bookie=prompt('Букмейкър / ключ на сметката:',b.bookie);if(bookie===null)return;
+ const activeCampaigns=data.bonusCampaigns.filter(x=>x.account===bookie&&Number(x.completed||0)<Number(x.required||0));
+ let campaignId='';
+ if(activeCampaigns.length){
+  const options=activeCampaigns.map((x,i)=>`${i+1}. ${euro(x.bonus)} бонус · остава ${euro(x.required-x.completed)}`).join('\\n');
+  const current=activeCampaigns.findIndex(x=>x.id===b.bonusCampaignId);
+  const choice=prompt('Избери бонус кампания за този арбитраж (номер) или остави празно за без кампания:\\n'+options,current>=0?String(current+1):'');
+  if(choice===null)return;
+  if(choice.trim()){
+   const idx=Number(choice)-1;
+   if(!Number.isInteger(idx)||idx<0||idx>=activeCampaigns.length){alert('Невалиден номер на бонус кампания.');return}
+   campaignId=activeCampaigns[idx].id;
+  }
+ }
+ const back=Number(prompt('BACK сума (€):',b.back));if(!Number.isFinite(back)||back<=0){alert('Невалидна BACK сума.');return}
+ const bo=Number(prompt('BACK коефициент:',b.bo));if(!Number.isFinite(bo)||bo<=1){alert('Невалиден BACK коефициент.');return}
+ const lay=Number(prompt('LAY сума (€):',b.lay));if(!Number.isFinite(lay)||lay<0){alert('Невалидна LAY сума.');return}
+ const lo=Number(prompt('LAY коефициент:',b.lo));if(!Number.isFinite(lo)||lo<=1){alert('Невалиден LAY коефициент.');return}
+ b.event=event;b.bookie=bookie;b.bonusCampaignId=campaignId;b.back=back;b.bo=bo;b.lay=lay;b.lo=lo;b.liability=lay*(lo-1);
+ const backWins=back*(bo-1)-b.liability,backLoses=-back+lay*.98;
+ b.expected=Math.min(backWins,backLoses);
+ if(!data.books.includes(bookie)){data.books.push(bookie);data.balances[bookie]=data.balances[bookie]||0}
+ save();
+};
+function exportCSV(){
+ const rows=[['Дата','Събитие','Букмейкър / сметка','Бонус кампания ID','BACK сума EUR','BACK коефициент','LAY сума EUR','LAY коефициент','Liability EUR','Очакван резултат EUR','Статус','Реален резултат EUR']];
+ data.bets.forEach(b=>rows.push([new Date(b.date).toLocaleString('bg-BG'),b.event||'',b.bookie,b.bonusCampaignId||'',b.back,b.bo,b.lay,b.lo,b.liability,b.expected,b.status,b.actual??'']));
+ data.transactions.forEach(t=>rows.push([new Date(t.date).toLocaleString('bg-BG'),t.note||'',t.account,'','','','','','',t.label,t.amount]));
+ const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ARB_Tracker_Export.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+document.getElementById('exportCsv').onclick=exportCSV;
+
+document.getElementById('historyFilter').onchange=renderAll;
+document.getElementById('setBalance').onclick=()=>{
+ const name=document.getElementById('accountSelect').value,v=Number(document.getElementById('accountBalance').value);
+ if(!name||!Number.isFinite(v)||v<0){alert('Въведи валиден баланс.');return}
+ const old=Number(data.balances[name]||0),delta=v-old;
+ data.balances[name]=v;
+ if(delta!==0)data.transactions.push({id:Date.now().toString(),date:new Date().toISOString(),account:name,amount:delta,label:'Корекция на баланс',note:'Зададена наличност: '+euro(v)});
+ save();document.getElementById('accountBalance').value='';
+};
+document.getElementById('movementType').onchange=()=>{
+ const isDeposit=document.getElementById('movementType').value==='deposit';
+ document.getElementById('bonusFields').classList.toggle('hidden',!isDeposit);
+ document.getElementById('turnoverFields').classList.toggle('hidden',!isDeposit);
+};
+document.getElementById('saveMovement').onclick=()=>{
+ const name=document.getElementById('movementAccount').value,amount=Number(document.getElementById('movementAmount').value),type=document.getElementById('movementType').value,note=document.getElementById('movementNote').value.trim();
+ const bonus=type==='deposit'?Number(document.getElementById('movementBonus').value||0):0;
+ const required=type==='deposit'?Number(document.getElementById('bonusTurnover').value||0):0;
+ if(!name||!Number.isFinite(amount)||amount<=0){alert('Въведи валидна сума.');return}
+ if(!Number.isFinite(bonus)||bonus<0||!Number.isFinite(required)||required<0){alert('Провери бонуса и изискваното превъртане.');return}
+ if(type==='withdrawal'&&(data.balances[name]||0)<amount){alert('Сумата за теглене е по-голяма от наличните реални пари в сметката.');return}
+ if(type==='deposit'){
+  data.balances[name]=(data.balances[name]||0)+amount;
+  if(bonus>0)data.bonusBalances[name]=(data.bonusBalances[name]||0)+bonus;
+  data.transactions.push({id:Date.now().toString(),date:new Date().toISOString(),account:name,amount,label:'Депозит',note,bonus});
+  if(bonus>0&&required>0)data.bonusCampaigns.push({id:(Date.now()+1).toString(),account:name,bonus,required,completed:0,date:new Date().toISOString(),note});
+  if(bonus>0)data.transactions.push({id:(Date.now()+2).toString(),date:new Date().toISOString(),account:name,amount:bonus,label:'Бонусен кредит',note:'Отделно от реалните пари'});
+ }else{
+  data.balances[name]=(data.balances[name]||0)-amount;
+  data.transactions.push({id:Date.now().toString(),date:new Date().toISOString(),account:name,amount:-amount,label:'Теглене',note});
+ }
+ save();['movementAmount','movementBonus','bonusTurnover','movementNote'].forEach(id=>document.getElementById(id).value='');
+};
+document.getElementById('createAccount').onclick=()=>{
+ const provider=document.getElementById('newAccountProvider').value;
+ const owner=document.getElementById('newAccountOwner').value.trim();
+ const balance=Number(document.getElementById('newAccountBalance').value);
+ if(!provider||!owner){alert('Избери букмейкър и въведи името на титуляра.');return}
+ if(!Number.isFinite(balance)||balance<0){alert('Въведи валиден начален баланс.');return}
+ const key=provider+' — '+owner;
+ if(data.accountMeta[key]){alert('Вече има сметка с този букмейкър и титуляр.');return}
+ data.accountMeta[key]={provider,owner};data.balances[key]=balance;
+ data.transactions.push({id:Date.now().toString(),date:new Date().toISOString(),account:key,amount:balance,label:'Начален баланс',note:'Създадена сметка'});
+ document.getElementById('newAccountOwner').value='';document.getElementById('newAccountBalance').value='';save();
+};
+document.getElementById('addBookie').onclick=()=>{
+ const v=document.getElementById('newBookie').value.trim();
+ if(v&&!data.books.some(x=>x.toLowerCase()===v.toLowerCase())){
+  data.books.push(v);data.accountMeta[v]={provider:v,owner:''};data.balances[v]=0;
+  document.getElementById('newBookie').value='';save();
+ }else if(v){alert('Този букмейкър вече съществува. Можеш да добавиш още една сметка от него чрез „Добави нова сметка“.')}
+};
+function switchPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='history')renderAll()}
+function downloadBackup(){
+ const payload={app:'ARB Tracker',schemaVersion:1,exportedAt:new Date().toISOString(),data};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ localStorage.setItem(BACKUP_DATE_KEY,new Date().toISOString());
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='arb-tracker-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function validateBackup(candidate){
+ const d=candidate&&candidate.data?candidate.data:candidate;
+ return !!d&&typeof d==='object'&&!Array.isArray(d)
+  &&Array.isArray(d.books)&&Array.isArray(d.bets)&&Array.isArray(d.transactions)
+  &&d.balances&&typeof d.balances==='object'&&!Array.isArray(d.balances)
+  &&(!d.accountMeta||(typeof d.accountMeta==='object'&&!Array.isArray(d.accountMeta)))
+  &&(!d.bonusBalances||(typeof d.bonusBalances==='object'&&!Array.isArray(d.bonusBalances)))
+  &&(!d.bonusCampaigns||Array.isArray(d.bonusCampaigns));
+}
+function updateBackupReminder(){
+ const el=document.getElementById('backupReminder');
+ if(!el)return;
+ const last=localStorage.getItem(BACKUP_DATE_KEY);
+ const days=last?Math.floor((Date.now()-new Date(last).getTime())/86400000):null;
+ const message=days===null?'Все още няма изтеглен външен архив. Препоръчително е да направиш такъв сега.':
+  days>=7?`Последният изтеглен архив е отпреди ${days} дни. Направи нов архив.`:
+  `Последният външен архив е отпреди ${Math.max(0,days)} дни. Вътрешното автоматично копие се обновява при всяка промяна.`;
+ el.innerHTML=`<strong>${days===null||days>=7?'Напомняне за архив':'Архивиране'}</strong><div class="notice">${message}</div>`;
+ el.style.borderColor=(days===null||days>=7)?'var(--gold)':'var(--line)';
+}
+document.getElementById('restoreAutoBackup').onclick=()=>{
+ const raw=localStorage.getItem(AUTO_BACKUP_KEY);
+ if(!raw){alert('Няма налично автоматично копие в този браузър.');return}
+ if(!confirm('Ще замениш текущите данни с предишното автоматично копие от този браузър. Продължаваме ли?'))return;
+ try{
+  const restored=JSON.parse(raw);
+  if(!validateBackup({data:restored})){alert('Автоматичното копие е невалидно.');return}
+  data={books:restored.books,balances:restored.balances||{},bets:restored.bets||[],transactions:restored.transactions||[],accountMeta:restored.accountMeta||{},bonusBalances:restored.bonusBalances||{},bonusCampaigns:restored.bonusCampaigns||[]};
+  localStorage.setItem(KEY,JSON.stringify(data));renderAll();showCalc();alert('Предишното автоматично копие е възстановено.');
+ }catch(e){alert('Неуспешно възстановяване на автоматичното копие.')}
+};
+document.getElementById('exportBackup').onclick=downloadBackup;
+document.getElementById('importBackup').onclick=async()=>{
+ const input=document.getElementById('backupFile');
+ const file=input.files&&input.files[0];
+ if(!file){alert('Първо избери JSON архивен файл.');return}
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(!validateBackup(parsed)){alert('Файлът не изглежда като валиден архив на ARB Tracker. Текущите данни не са променени.');return}
+  if(!confirm('Възстановяването ще замени всички текущи данни в този браузър. Сигурна ли си? Препоръчително е първо да изтеглиш архив на сегашното състояние.'))return;
+  const restored=parsed.data||parsed;
+  data={
+   books:restored.books,
+   balances:restored.balances||{},
+   bets:restored.bets||[],
+   transactions:restored.transactions||[],
+   accountMeta:restored.accountMeta||{},
+   bonusBalances:restored.bonusBalances||{},
+   bonusCampaigns:restored.bonusCampaigns||[]
+  };
+  localStorage.setItem(KEY,JSON.stringify(data));
+  renderAll();showCalc();
+  input.value='';
+  alert('Архивът е възстановен успешно.');
+ }catch(err){alert('Не успях да прочета архива. Провери дали файлът е валиден JSON. Текущите данни не са променени.')}
+};
+document.querySelectorAll('.tabs button').forEach(x=>x.onclick=()=>switchPage(x.dataset.page));
+renderAll();showCalc();
+</script><script>
+if ('serviceWorker' in navigator) {
+ window.addEventListener('load', () => {
+  navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA offline setup:', err));
+ });
+}
+</script>
+</body></html>
