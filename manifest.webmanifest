@@ -1,19 +1,11 @@
 {
   "name": "ARB Tracker",
   "short_name": "ARB Tracker",
-  "description": "Личен тракер за арбитражни залози, сметки и бонуси.",
-  "lang": "bg",
+  "description": "Личен тракер за арбитражни залози",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#101827",
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "background_color": "#08111f",
+  "theme_color": "#08111f",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }

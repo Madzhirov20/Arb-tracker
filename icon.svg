@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#101827"/>
-<path d="M92 350 188 130h58l96 220h-62l-19-48h-91l-19 48H92zm96-96h55l-27-70-28 70z" fill="#32d296"/>
-<path d="M342 150h58v200h-58z" fill="#edf3fb"/>
-<circle cx="371" cy="112" r="28" fill="#32d296"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#08111f"/><path d="M104 330 210 116h88l110 214h-91l-19-42h-96l-19 42z" fill="#42dda5"/><path d="M222 224h54l-27-61z" fill="#08111f"/><text x="256" y="414" font-family="Arial,sans-serif" font-size="54" font-weight="800" text-anchor="middle" fill="#f2f6fc">TRACKER</text></svg>
